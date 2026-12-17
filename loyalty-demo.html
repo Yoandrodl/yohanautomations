@@ -348,7 +348,7 @@
           <p style="font-size:13px; color:var(--muted); margin-top:4px;">Enter your phone number — no app download required.</p>
         </div>
         <label for="qrPhoneInput">Your Phone Number</label>
-        <input id="qrPhoneInput" type="tel" placeholder="e.g. 08157153130" style="margin-bottom:10px;">
+        <input id="qrPhoneInput" type="tel" placeholder="e.g. 5550192834" style="margin-bottom:10px;">
         <button class="btn btn-gold" style="width:100%;" onclick="lookupCustomerCard()">🔍 View My Stamp Card</button>
         <div id="qrCardResult" style="margin-top:16px;"></div>
       </div>
@@ -445,7 +445,7 @@
           <div class="qr-note">
             <strong>Scan This Real Counter QR Code With Your Phone:</strong><br>
             <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fyoandrodl.github.io%2Fyohanautomations%2Floyalty-demo.html%3Fmode%3Dcustomer" alt="Scan QR Code to Check Stamps" style="margin: 12px auto 8px; display: block; border-radius: 12px; background: #fff; padding: 8px; width: 150px; height: 150px;">
-            Scan with any phone camera &rarr; type <strong>08157153130</strong> &rarr; see your live card instantly!
+            Scan with any phone camera &rarr; type <strong>5550192834</strong> &rarr; see your live card instantly!
           </div>
         </div>
       </section>
@@ -468,17 +468,16 @@
   <script>
     const TARGET = 10;
     const defaultMembers = [
-      { phone: "08157153130", name: "Yohan", stamps: 7, redeemed: 1 },
       { phone: "5550192834", name: "Sarah Jenkins", stamps: 9, redeemed: 2 },
       { phone: "5550147721", name: "Alex Rivera", stamps: 4, redeemed: 0 },
       { phone: "5550189930", name: "Maya Chen", stamps: 10, redeemed: 1 }
     ];
 
-    let members = JSON.parse(localStorage.getItem("flowpos_loyalty_demo_v2") || "null") || defaultMembers;
+    let members = JSON.parse(localStorage.getItem("flowpos_loyalty_demo_v3") || "null") || defaultMembers;
     let activePhone = members[0].phone;
 
     function save() {
-      localStorage.setItem("flowpos_loyalty_demo_v2", JSON.stringify(members));
+      localStorage.setItem("flowpos_loyalty_demo_v3", JSON.stringify(members));
     }
 
     function toWaPhone(p) {
@@ -604,7 +603,7 @@
       const wrap = document.getElementById("qrCardResult");
       const m = members.find(x => cleanPhone(x.phone) === p);
       if (!m) {
-        wrap.innerHTML = `<div style="padding:14px;border-radius:14px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;font-size:13px;text-align:center;">Phone number not found in demo. Try <strong>08157153130</strong> (Yohan) or <strong>5550192834</strong> (Sarah)!</div>`;
+        wrap.innerHTML = `<div style="padding:14px;border-radius:14px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;font-size:13px;text-align:center;">Phone number not found in demo. Try <strong>5550192834</strong> (Sarah) or <strong>5550147721</strong> (Alex)!</div>`;
         return;
       }
       const filled = Math.min(m.stamps, TARGET);
