@@ -339,6 +339,22 @@
   </header>
 
   <main class="container">
+    <!-- Pure Customer QR Mode View (shown ONLY when ?mode=customer) -->
+    <section id="customerOnlyView" style="display:none; max-width: 440px; margin: 12px auto 32px;">
+      <div class="panel" style="padding: 24px;">
+        <div style="text-align:center; margin-bottom: 16px;">
+          <div class="hero-pill" style="margin-bottom:8px;">☕ FlowPOS Coffee Bar</div>
+          <h2 style="font-size:22px; font-weight:800;">Check Your Digital Stamps</h2>
+          <p style="font-size:13px; color:var(--muted); margin-top:4px;">Enter your phone number — no app download required.</p>
+        </div>
+        <label for="qrPhoneInput">Your Phone Number</label>
+        <input id="qrPhoneInput" type="tel" placeholder="e.g. 08157153130" style="margin-bottom:10px;">
+        <button class="btn btn-gold" style="width:100%;" onclick="lookupCustomerCard()">🔍 View My Stamp Card</button>
+        <div id="qrCardResult" style="margin-top:16px;"></div>
+      </div>
+    </section>
+
+    <div id="fullDemoView">
     <div class="hero">
       <div class="hero-pill">✨ Interactive Live Sandbox — Click &amp; Test Instantly</div>
       <h1>Digital Coffee Stamp Card Powered by Google Sheets</h1>
@@ -427,8 +443,9 @@
           </div>
 
           <div class="qr-note">
-            <strong>How Customers Check Stamps:</strong><br>
-            They simply scan your counter QR code, enter their phone number in any mobile browser, and see their live card instantly — <strong>no Telegram or App Store download required.</strong>
+            <strong>Scan This Real Counter QR Code With Your Phone:</strong><br>
+            <img src="https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=https%3A%2F%2Fyoandrodl.github.io%2Fyohanautomations%2Floyalty-demo.html%3Fmode%3Dcustomer" alt="Scan QR Code to Check Stamps" style="margin: 12px auto 8px; display: block; border-radius: 12px; background: #fff; padding: 8px; width: 150px; height: 150px;">
+            Scan with any phone camera &rarr; type <strong>08157153130</strong> &rarr; see your live card instantly!
           </div>
         </div>
       </section>
@@ -445,21 +462,29 @@
         <a href="index.html#comparison" class="btn btn-ghost">🚀 Compare FlowPOS Pro ($75)</a>
       </div>
     </section>
+    </div>
   </main>
 
   <script>
     const TARGET = 10;
     const defaultMembers = [
+      { phone: "08157153130", name: "Yohan", stamps: 7, redeemed: 1 },
       { phone: "5550192834", name: "Sarah Jenkins", stamps: 9, redeemed: 2 },
       { phone: "5550147721", name: "Alex Rivera", stamps: 4, redeemed: 0 },
       { phone: "5550189930", name: "Maya Chen", stamps: 10, redeemed: 1 }
     ];
 
-    let members = JSON.parse(localStorage.getItem("flowpos_loyalty_demo_v1") || "null") || defaultMembers;
+    let members = JSON.parse(localStorage.getItem("flowpos_loyalty_demo_v2") || "null") || defaultMembers;
     let activePhone = members[0].phone;
 
     function save() {
-      localStorage.setItem("flowpos_loyalty_demo_v1", JSON.stringify(members));
+      localStorage.setItem("flowpos_loyalty_demo_v2", JSON.stringify(members));
+    }
+
+    function toWaPhone(p) {
+      let c = cleanPhone(p);
+      if (c.startsWith("0")) c = "62" + c.slice(1);
+      return c;
     }
 
     function cleanPhone(p) {
@@ -556,11 +581,13 @@
       const redeemBtn = document.getElementById("redeemBtn");
       redeemBtn.style.opacity = active.stamps >= TARGET ? "1" : "0.55";
 
+      const personalUrl = `https://yoandrodl.github.io/yohanautomations/loyalty-demo.html?mode=customer&phone=${active.phone}`;
       const waText = encodeURIComponent(
         `Hi ${active.name}! Thanks for visiting FlowPOS Coffee Bar ☕ You now have ${active.stamps}/${TARGET} stamps. ` +
-        (left === 0 ? `Your FREE Coffee reward is ready to redeem!` : `Only ${left} more to get 1 FREE Coffee!`)
+        (left === 0 ? `Your FREE Coffee reward is ready to redeem!` : `Only ${left} more to get 1 FREE Coffee!`) +
+        `\n\nView your live card: ${personalUrl}`
       );
-      document.getElementById("waBtn").href = `https://wa.me/${active.phone}?text=${waText}`;
+      document.getElementById("waBtn").href = `https://wa.me/${toWaPhone(active.phone)}?text=${waText}`;
 
       document.getElementById("sheetBody").innerHTML = members.map(m => `
         <tr class="${m.phone === active.phone ? 'highlight' : ''}" style="cursor:pointer;" onclick="selectMember('${m.phone}')">
@@ -572,7 +599,50 @@
       `).join("");
     }
 
-    selectMember(activePhone);
+    function lookupCustomerCard() {
+      const p = cleanPhone(document.getElementById("qrPhoneInput").value);
+      const wrap = document.getElementById("qrCardResult");
+      const m = members.find(x => cleanPhone(x.phone) === p);
+      if (!m) {
+        wrap.innerHTML = `<div style="padding:14px;border-radius:14px;background:rgba(239,68,68,0.16);border:1px solid rgba(239,68,68,0.4);color:#FCA5A5;font-size:13px;text-align:center;">Phone number not found in demo. Try <strong>08157153130</strong> (Yohan) or <strong>5550192834</strong> (Sarah)!</div>`;
+        return;
+      }
+      const filled = Math.min(m.stamps, TARGET);
+      let slots = "";
+      for (let i = 1; i <= TARGET; i++) {
+        slots += `<div class="stamp ${i <= filled ? 'filled' : ''}">${i <= filled ? '☕' : i}</div>`;
+      }
+      const left = Math.max(0, TARGET - m.stamps);
+      wrap.innerHTML = `
+        <div class="loyalty-card">
+          <div class="card-top">
+            <div>
+              <div class="shop-label">☕ FlowPOS Coffee Bar</div>
+              <div class="member-name">${m.name}</div>
+              <div class="member-phone">${m.phone} • Redeemed: ${m.redeemed}x</div>
+            </div>
+            <div class="count-pill">${m.stamps}/${TARGET}</div>
+          </div>
+          <div class="stamps-grid">${slots}</div>
+          <div class="progress-msg ${left === 0 ? 'ready' : ''}">
+            ${left === 0 ? '🎉 FREE SIGNATURE COFFEE READY TO REDEEM!' : `${left} more stamp${left > 1 ? 's' : ''} until your FREE coffee!`}
+          </div>
+        </div>
+      `;
+    }
+
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("mode") === "customer") {
+      document.getElementById("fullDemoView").style.display = "none";
+      document.getElementById("customerOnlyView").style.display = "block";
+      const qPhone = params.get("phone");
+      if (qPhone) {
+        document.getElementById("qrPhoneInput").value = qPhone;
+        lookupCustomerCard();
+      }
+    } else {
+      selectMember(activePhone);
+    }
   </script>
 </body>
 </html>
